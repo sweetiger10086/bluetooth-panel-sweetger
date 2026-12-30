@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=蓝牙快控 Sweetger
+Name[en]=Bluetooth Panel Sweetger
+Comment=Quick Bluetooth panel for Debian 13 (BlueZ D-Bus)
+Comment[zh_CN]=Debian 13 状态栏蓝牙快速面板
+Exec=bluetooth-panel-sweetger
+Icon=bluetooth-panel-sweetger
+Terminal=false
+Categories=Utility;System;
+Keywords=bluetooth;bt;蓝牙;
+StartupNotify=false
