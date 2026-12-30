@@ -1,0 +1,137 @@
+蓝牙快控 Sweetger 1.4 —“修复”模块 sudo 权限说明
+========================================================
+
+本文档对应已安装版本 1.4，说明“修复”按钮的 sudo 授权方式、
+当前规则、启用/验证/撤销命令，以及常见排错命令。
+
+一、设计原则
+------------
+1. 不给整个 GUI 程序 sudo/root 权限；“蓝牙快控”始终以普通用户运行。
+2. 只对 root 所有的修复辅助脚本授予 NOPASSWD：
+   /usr/lib/bluetooth-panel-sweetger/bt-admin-helper.sh
+3. 该脚本只接受两个参数：
+   restart     重启 bluetooth.service、解除 rfkill、重新上电
+   power-on    解除 rfkill、启动 bluetooth.service、打开适配器
+   其他参数直接拒绝（退出码 2）。
+4. deb 安装时由 postinst 自动创建规则；卸载/清除时由 postrm 自动删除。
+
+二、当前规则
+------------
+文件：/etc/sudoers.d/bluetooth-panel-sweetger
+权限：0440 root:root
+内容（本机安装时未取得 SUDO_USER，因此按 bluetooth 组授权）：
+
+    # Bluetooth Panel Sweetger: passwordless repair helper only.
+    %bluetooth ALL=(root) NOPASSWD: /usr/lib/bluetooth-panel-sweetger/bt-admin-helper.sh
+
+本机用户 elio 属于 bluetooth 组，因此可以直接使用。
+如需改成只授权单个用户（例如 elio），执行：
+
+    sudo /usr/lib/bluetooth-panel-sweetger/install-sudoers.sh elio
+
+该脚本会重建规则为：
+
+    elio ALL=(root) NOPASSWD: /usr/lib/bluetooth-panel-sweetger/bt-admin-helper.sh
+
+三、安装时如何自动启用
+----------------------
+正常安装/升级 deb 即可，无需手动操作：
+
+    sudo apt install ./bluetooth-panel-sweetger_1.4_amd64.deb
+
+postinst 的逻辑：
+1. 若 /etc/sudoers.d/bluetooth-panel-sweetger 已存在，则保留现有规则；
+2. 否则优先使用安装者（SUDO_USER）；
+3. 若取不到 SUDO_USER，则使用 %bluetooth 组；
+4. 写入后用 visudo -cf 校验，校验失败会自动删除该文件。
+
+四、验证命令
+------------
+1. 查看规则文件：
+
+    sudo cat /etc/sudoers.d/bluetooth-panel-sweetger
+
+2. 校验 sudoers 语法：
+
+    sudo visudo -cf /etc/sudoers.d/bluetooth-panel-sweetger
+
+3. 查看当前用户被允许免密执行的命令：
+
+    sudo -n -l /usr/lib/bluetooth-panel-sweetger/bt-admin-helper.sh
+
+4. 测试“修复”动作（不会弹出密码）：
+
+    sudo -n /usr/lib/bluetooth-panel-sweetger/bt-admin-helper.sh restart
+
+5. 测试“打开蓝牙”动作：
+
+    sudo -n /usr/lib/bluetooth-panel-sweetger/bt-admin-helper.sh power-on
+
+   以上命令返回 0 即表示免密授权生效。
+
+五、常用排查命令
+----------------
+查看蓝牙服务状态：
+
+    systemctl status bluetooth --no-pager
+
+查看蓝牙内核/服务日志：
+
+    journalctl -u bluetooth -n 100 --no-pager
+    dmesg | grep -i -E "blue|hci"
+
+查看射频锁（rfkill）：
+
+    rfkill list bluetooth
+
+查看适配器与电源状态：
+
+    bluetoothctl show
+    bluetoothctl list
+
+手动执行完整修复：
+
+    sudo -n /usr/lib/bluetooth-panel-sweetger/bt-admin-helper.sh restart
+
+六、撤销 / 恢复免密授权
+------------------------
+临时撤销（“修复”会退回 pkexec 密码授权）：
+
+    sudo rm -f /etc/sudoers.d/bluetooth-panel-sweetger
+
+恢复免密授权：
+
+    sudo /usr/lib/bluetooth-panel-sweetger/install-sudoers.sh elio
+
+或重新安装 deb（若规则不存在，postinst 会再次创建）：
+
+    sudo apt install --reinstall ./bluetooth-panel-sweetger_1.4_amd64.deb
+
+卸载时自动撤销：
+
+    sudo apt remove bluetooth-panel-sweetger
+
+注意：postrm 在 remove/purge 时会删除该 sudoers 文件；
+仅升级（upgrade）时不会删除。
+
+七、安全边界
+------------
+- 规则只覆盖一个 root 所有、权限 0555 的脚本，普通用户无法修改脚本内容。
+- 脚本参数白名单只有 restart / power-on。
+- 不会授予 shell、apt、systemctl 等通用 root 权限。
+- 如果不需要免密，删除规则即可；插件功能不受影响，只是“修复”会要求密码。
+
+八、文件位置
+------------
+辅助脚本：
+    /usr/lib/bluetooth-panel-sweetger/bt-admin-helper.sh
+    /usr/lib/bluetooth-panel-sweetger/repair-bluetooth.sh
+    /usr/lib/bluetooth-panel-sweetger/install-sudoers.sh
+
+sudoers 规则：
+    /etc/sudoers.d/bluetooth-panel-sweetger
+
+插件主程序：
+    /usr/bin/bluetooth-panel-sweetger
+
+版本：1.4
