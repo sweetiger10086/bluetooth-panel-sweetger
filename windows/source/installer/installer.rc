@@ -1,0 +1,39 @@
+#include <windows.h>
+
+#define IDI_SETUPICON 101
+
+IDI_SETUPICON ICON "../app.ico"
+1 24 "installer.manifest"
+
+1001 RCDATA "payload/BluetoothPanel.exe"
+1002 RCDATA "payload/repair-bluetooth.ps1"
+1003 RCDATA "payload/README.txt"
+1004 RCDATA "payload/uninstall.bat"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 1,0,0,0
+ PRODUCTVERSION 1,0,0,0
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
+ FILEOS 0x40004L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404b0"
+        BEGIN
+            VALUE "CompanyName", "Local"
+            VALUE "FileDescription", "Bluetooth Panel Setup"
+            VALUE "FileVersion", "1.0.0.0"
+            VALUE "InternalName", "BluetoothPanelSetup"
+            VALUE "OriginalFilename", "BluetoothPanel-Setup-1.0.exe"
+            VALUE "ProductName", "Bluetooth Panel"
+            VALUE "ProductVersion", "1.0.0.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x804, 1200
+    END
+END
