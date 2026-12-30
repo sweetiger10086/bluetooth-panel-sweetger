@@ -1,0 +1,31 @@
+Debian 13 安装（v1.4）
+=====================
+
+1) 安装构建依赖（仅从源码编译时需要）：
+   sudo apt install build-essential cmake qt6-base-dev qt6-base-dev-tools dpkg-dev
+
+2) 编译并打包：
+   bash build-deb.sh
+
+3) 安装：
+   sudo apt install ./bluetooth-panel-sweetger_1.4_amd64.deb
+
+4) 启动：
+   在应用菜单中打开“蓝牙快控 Sweetger”
+   或运行：bluetooth-panel-sweetger
+
+5) 免密 sudo 修复：安装包会自动创建 /etc/sudoers.d/bluetooth-panel-sweetger，
+   只授权 root 所有的修复辅助脚本，无需手动执行。若规则丢失，可运行：
+   sudo /usr/lib/bluetooth-panel-sweetger/install-sudoers.sh $USER
+
+6) 卸载：
+   sudo apt remove bluetooth-panel-sweetger
+
+说明：
+- v1.2 直接使用 BlueZ 系统 D-Bus（org.bluez），与系统蓝牙面板状态完全同步。
+- 默认过滤 UART/SPP 蓝牙串口设备（如 MAGIC-UART），可在托盘菜单中关闭过滤。
+- 未命名 BLE 设备（Alias 为 MAC 形式）会被过滤，不再显示成一串 MAC。
+- Cinnamon 下默认隐藏 Blueman 托盘图标，托盘只保留一个蓝牙图标；
+  可在托盘菜单“隐藏 Blueman 蓝牙图标（单图标）”中恢复。
+- “修复”会通过 pkexec 请求管理员授权；若系统没有 polkit 认证代理，
+  请安装并运行 mate-polkit 或 policykit-1-gnome。
