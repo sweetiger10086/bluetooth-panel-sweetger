@@ -1,4 +1,4 @@
-# 蓝牙快控 Sweetger
+# 蓝牙快控 Sweetiger
 
 仿 Windows 11 质感的托盘蓝牙面板，专门针对 Linux（Debian 13 / amd64）与 Windows 10 及更早版本的蓝牙模块做了适配与交互优化。
 
